@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { App } from './App.tsx';
+import { msalInstance } from './config/msal';
 import { queryPersister } from './config/queryPersister';
 import { PERSIST_MAX_AGE, STALE_TIME } from './constants';
 
@@ -16,6 +17,8 @@ const queryClient = new QueryClient({
         },
     },
 });
+
+await msalInstance.initialize();
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>

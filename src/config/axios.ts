@@ -1,11 +1,10 @@
 import axios from 'axios';
 import { useAuthStore } from '../stores/auth.store';
 import { useUserStore } from '../stores/user.store';
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { env } from './env';
 
 export const api = axios.create({
-    baseURL: API_URL,
+    baseURL: env.VITE_API_URL,
     headers: {
         'Content-Type': 'application/json',
     },
