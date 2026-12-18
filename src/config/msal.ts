@@ -6,10 +6,13 @@ import {
     PromptValue,
     PublicClientApplication,
     type RedirectRequest,
+    type SilentRequest,
 } from '@azure/msal-browser';
+import { BLURLINKS_READ_WRITE_SCOPE } from '../constants';
 import { env } from './env';
 
 const entraAuthority = `https://${env.VITE_ENTRA_TENANT_SUBDOMAIN}.ciamlogin.com/${env.VITE_ENTRA_TENANT_ID}`;
+const apiReadWriteScope = `api://${env.VITE_ENTRA_API_CLIENT_ID}/${BLURLINKS_READ_WRITE_SCOPE}`;
 
 export const msalInstance = new PublicClientApplication({
     auth: {
@@ -30,6 +33,10 @@ export const loginRequest: RedirectRequest = {
 export const signUpRequest: RedirectRequest = {
     ...loginRequest,
     prompt: PromptValue.CREATE,
+};
+
+export const apiTokenRequest: SilentRequest = {
+    scopes: [apiReadWriteScope],
 };
 
 const setSignedInAccountAsActive = (event: EventMessage) => {

@@ -5,7 +5,7 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { App } from './App.tsx';
 import { msalInstance } from './config/msal';
 import { queryPersister } from './config/queryPersister';
-import { PERSIST_MAX_AGE, STALE_TIME } from './constants';
+import { PERSIST_BUSTER, PERSIST_MAX_AGE, STALE_TIME } from './constants';
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -27,7 +27,7 @@ createRoot(document.getElementById('root')!).render(
             persistOptions={{
                 persister: queryPersister,
                 maxAge: PERSIST_MAX_AGE,
-                buster: undefined,
+                buster: PERSIST_BUSTER,
             }}
         >
             <App />

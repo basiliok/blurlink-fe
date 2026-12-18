@@ -1,7 +1,7 @@
+import { InteractionRequiredAuthError } from '@azure/msal-browser';
 import axios from 'axios';
-import { useAuthStore } from '../stores/auth.store';
-import { useUserStore } from '../stores/user.store';
 import { env } from './env';
+import { apiTokenRequest, msalInstance } from './msal';
 
 export const api = axios.create({
     baseURL: env.VITE_API_URL,
@@ -10,21 +10,18 @@ export const api = axios.create({
     },
 });
 
-api.interceptors.request.use((config) => {
-    const token = useAuthStore.getState().token;
-    if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+const acquireApiAccessToken = async () => {
+    try {
+        const authenticationResult = await msalInstance.acquireTokenSilent(apiTokenRequest);
+        return authenticationResult.accessToken;
+    } catch (error) {
+        if (error instanceof InteractionRequiredAuthError) await msalInstance.acquireTokenRedirect(apiTokenRequest);
+        throw error;
     }
+};
+
+api.interceptors.request.use(async (config) => {
+    const accessToken = await acquireApiAccessToken();
+    config.headers.Authorization = `Bearer ${accessToken}`;
     return config;
 });
-
-api.interceptors.response.use(
-    (response) => response,
-    (error) => {
-        if (error.response?.status === 401) {
-            useAuthStore.getState().clearAuth();
-            useUserStore.getState().clearUser();
-        }
-        return Promise.reject(error);
-    },
-);
