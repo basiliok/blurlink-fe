@@ -20,6 +20,8 @@ const queryClient = new QueryClient({
 
 await msalInstance.initialize();
 
+if (msalInstance.getAllAccounts().length === 0) await queryPersister.removeClient();
+
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <PersistQueryClientProvider
