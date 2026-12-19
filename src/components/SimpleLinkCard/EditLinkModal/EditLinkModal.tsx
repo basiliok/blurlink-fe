@@ -29,7 +29,7 @@ export const EditLinkModal = ({ isOpen, onClose, onRequestMove, link }: EditLink
         deleteSimpleLink(
             {
                 linkId: link.id,
-                body: { chainId: link.chainId },
+                chainId: link.groupId,
             },
             {
                 onSuccess: () => {
@@ -43,12 +43,10 @@ export const EditLinkModal = ({ isOpen, onClose, onRequestMove, link }: EditLink
         updateSimpleLink(
             {
                 linkId: link.id,
+                chainId: link.groupId,
                 body: {
-                    chainId: link.chainId,
                     name: name.trim(),
                     url: url.trim(),
-                    note: link.note,
-                    rank: link.rank,
                     icon: icon,
                     subIcon: subIcon,
                 },

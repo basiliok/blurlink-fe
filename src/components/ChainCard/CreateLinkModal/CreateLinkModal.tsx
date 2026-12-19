@@ -9,7 +9,7 @@ import type { LinkFormItem, BulkSimpleLinkItem } from '../../../types';
 import { useDevice } from '../../../hooks';
 import { rankBulkAfter } from '../../../utils/linkRank';
 
-export const CreateLinkModal = ({ isOpen, onClose, chainName, spaceId, chainId, lastRank }: CreateLinkModalProps) => {
+export const CreateLinkModal = ({ isOpen, onClose, chainName, chainId, lastRank }: CreateLinkModalProps) => {
     const [linkSlots, setLinkSlots] = useState<LinkSlots>([null, null, null]);
     const isMobile = useDevice() === 'mobile';
 
@@ -51,9 +51,8 @@ export const CreateLinkModal = ({ isOpen, onClose, chainName, spaceId, chainId, 
 
         createBulkLinks(
             {
-                spaceId,
                 chainId,
-                links: linksWithRank,
+                body: { links: linksWithRank },
             },
             {
                 onSuccess: () => {

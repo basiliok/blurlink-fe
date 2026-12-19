@@ -14,11 +14,10 @@ import { useChainLinkReorder } from './useChainLinkReorder';
 
 interface ChainCardProps {
     chain: Chain;
-    spaceId: string;
 }
 
-export const ChainCard = ({ chain, spaceId }: ChainCardProps) => {
-    const { data: links, isLoading } = useLinksByChainId(spaceId, chain.id);
+export const ChainCard = ({ chain }: ChainCardProps) => {
+    const { data: links, isLoading } = useLinksByChainId(chain.id);
     const [isCreateLinkModalOpen, setIsCreateLinkModalOpen] = useState(false);
     const [isEditChainModalOpen, setIsEditChainModalOpen] = useState(false);
     const [isDeleteChainModalOpen, setIsDeleteChainModalOpen] = useState(false);
@@ -39,7 +38,7 @@ export const ChainCard = ({ chain, spaceId }: ChainCardProps) => {
             <div className="flex flex-col overflow-hidden">
                 <div className="flex h-7 flex-row items-center justify-between px-2">
                     <div className="flex flex-row items-center gap-2">
-                        <p className="text-sm font-[500] text-[#D1D7E0]">{chain.chainName.toUpperCase()}</p>
+                        <p className="text-sm font-[500] text-[#D1D7E0]">{chain.name.toUpperCase()}</p>
                         {links && (
                             <>
                                 <span className="text-sm text-[#6E7681]">·</span>
@@ -74,12 +73,17 @@ export const ChainCard = ({ chain, spaceId }: ChainCardProps) => {
                                 <DraggableLinkCard
                                     key={link.id}
                                     link={link}
+                                    spaceId={chain.spaceId}
                                     dropIndicator={getDropIndicator(link.id)}
                                 />
                             ))}
                             <AddLinkCard onClick={() => setIsCreateLinkModalOpen(true)} />
                         </div>
-                        <DragOverlay>{draggedLink && <SimpleLinkCard link={draggedLink} isFaded={true} />}</DragOverlay>
+                        <DragOverlay>
+                            {draggedLink && (
+                                <SimpleLinkCard link={draggedLink} spaceId={chain.spaceId} isFaded={true} />
+                            )}
+                        </DragOverlay>
                     </DndContext>
                 )}
             </div>
@@ -87,8 +91,7 @@ export const ChainCard = ({ chain, spaceId }: ChainCardProps) => {
                 <CreateLinkModal
                     isOpen={isCreateLinkModalOpen}
                     onClose={() => setIsCreateLinkModalOpen(false)}
-                    chainName={chain.chainName}
-                    spaceId={spaceId}
+                    chainName={chain.name}
                     chainId={chain.id}
                     lastRank={sortedSimples[sortedSimples.length - 1]?.rank ?? null}
                 />

@@ -1,4 +1,6 @@
 export * from './auth';
+export * from './chain';
+export * from './link';
 export * from './query';
 export * from './responsive';
 export * from './subIcons';

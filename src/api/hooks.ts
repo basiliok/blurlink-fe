@@ -16,10 +16,9 @@ import {
     login,
     register,
     updateSimpleLink,
-    moveSimpleLink,
 } from './services';
 import { decodeJwt } from '../utils/jwt';
-import type { Space, Chain, Note, LinkItem } from '../types/space';
+import type { Space, Chain, Note, SimpleLink } from '../types/space';
 
 export const useLogin = () => {
     const setAuth = useAuthStore((state) => state.setAuth);
@@ -81,9 +80,14 @@ export const useCreateChain = () => {
 
     return useMutation({
         mutationFn: createChain,
-        onSuccess: (_data, request) => {
+        onSuccess: () => {
             toast.success('Group created successfully');
-            queryClient.invalidateQueries({ queryKey: ['chains', request.spaceId] });
+        },
+        onError: () => {
+            toast.error('Failed to create group');
+        },
+        onSettled: (_data, _error, { spaceId }) => {
+            queryClient.invalidateQueries({ queryKey: ['chains', spaceId] });
         },
     });
 };
@@ -94,9 +98,14 @@ export const useUpdateChain = () => {
 
     return useMutation({
         mutationFn: updateChain,
-        onSuccess: (_data, { body }) => {
+        onSuccess: () => {
             toast.success('Group updated successfully');
-            queryClient.invalidateQueries({ queryKey: ['chains', body.spaceId] });
+        },
+        onError: () => {
+            toast.error('Failed to update group');
+        },
+        onSettled: (_data, _error, { spaceId }) => {
+            queryClient.invalidateQueries({ queryKey: ['chains', spaceId] });
         },
     });
 };
@@ -107,18 +116,23 @@ export const useDeleteChain = () => {
 
     return useMutation({
         mutationFn: deleteChain,
-        onSuccess: (_data, { body }) => {
+        onSuccess: () => {
             toast.success('Group deleted successfully');
-            queryClient.invalidateQueries({ queryKey: ['chains', body.spaceId] });
+        },
+        onError: () => {
+            toast.error('Failed to delete group');
+        },
+        onSettled: (_data, _error, { spaceId }) => {
+            queryClient.invalidateQueries({ queryKey: ['chains', spaceId] });
         },
     });
 };
 
-export const useLinksByChainId = (spaceId?: string, chainId?: string) => {
-    return useQuery<LinkItem[]>({
+export const useLinksByChainId = (chainId?: string) => {
+    return useQuery<SimpleLink[]>({
         queryKey: ['links', chainId],
-        queryFn: () => getLinksByChainId(spaceId as string, chainId as string),
-        enabled: Boolean(spaceId) && Boolean(chainId),
+        queryFn: () => getLinksByChainId(chainId as string),
+        enabled: Boolean(chainId),
     });
 };
 
@@ -128,9 +142,14 @@ export const useCreateBulkLinks = () => {
 
     return useMutation({
         mutationFn: createBulkLinks,
-        onSuccess: (_data, request) => {
+        onSuccess: () => {
             toast.success('Links created successfully');
-            queryClient.invalidateQueries({ queryKey: ['links', request.chainId] });
+        },
+        onError: () => {
+            toast.error('Failed to create links');
+        },
+        onSettled: (_data, _error, { chainId }) => {
+            queryClient.invalidateQueries({ queryKey: ['links', chainId] });
         },
     });
 };
@@ -141,9 +160,9 @@ export const useUpdateSimpleLink = () => {
 
     return useMutation({
         mutationFn: updateSimpleLink,
-        onSuccess: (_data, { body }) => {
+        onSuccess: (_data, { chainId }) => {
             toast.success('Link updated successfully');
-            queryClient.invalidateQueries({ queryKey: ['links', body.chainId] });
+            queryClient.invalidateQueries({ queryKey: ['links', chainId] });
         },
     });
 };
@@ -153,11 +172,16 @@ export const useMoveLink = () => {
     const toast = useToast();
 
     return useMutation({
-        mutationFn: moveSimpleLink,
-        onSuccess: (_data, { body }) => {
+        mutationFn: updateSimpleLink,
+        onSuccess: () => {
             toast.success('Link moved successfully');
-            queryClient.invalidateQueries({ queryKey: ['links', body.fromChainId] });
-            queryClient.invalidateQueries({ queryKey: ['links', body.toChainId] });
+        },
+        onError: () => {
+            toast.error('Failed to move link');
+        },
+        onSettled: (_data, _error, { chainId, body }) => {
+            queryClient.invalidateQueries({ queryKey: ['links', chainId] });
+            queryClient.invalidateQueries({ queryKey: ['links', body.groupId] });
         },
     });
 };
@@ -171,8 +195,8 @@ export const useReorderSimpleLink = () => {
         onError: () => {
             toast.error('Failed to reorder link');
         },
-        onSettled: (_data, _err, { body }) => {
-            queryClient.invalidateQueries({ queryKey: ['links', body.chainId] });
+        onSettled: (_data, _error, { chainId }) => {
+            queryClient.invalidateQueries({ queryKey: ['links', chainId] });
         },
     });
 };
@@ -183,9 +207,9 @@ export const useDeleteSimpleLink = () => {
 
     return useMutation({
         mutationFn: deleteSimpleLink,
-        onSuccess: (_data, { body }) => {
+        onSuccess: (_data, { chainId }) => {
             toast.success('Link deleted successfully');
-            queryClient.invalidateQueries({ queryKey: ['links', body.chainId] });
+            queryClient.invalidateQueries({ queryKey: ['links', chainId] });
         },
     });
 };

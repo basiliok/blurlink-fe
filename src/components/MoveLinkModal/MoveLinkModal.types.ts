@@ -4,4 +4,5 @@ export interface MoveLinkModalProps {
     isOpen: boolean;
     onClose: () => void;
     link: SimpleLink;
+    spaceId: string;
 }

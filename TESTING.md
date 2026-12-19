@@ -304,12 +304,15 @@ Cómo:
 Casos:
 
 - **`chainName`** (create y edit): `''` falla con `Name is required` · `'   '` también falla, porque el `trim` lo deja
-  vacío · `' Work '` pasa y el dato queda como `'Work'`.
+  vacío · `' Work '` pasa y el dato queda como `'Work'` · `'a'.repeat(101)` falla con
+  `Name must be 100 characters or less`.
 - **`bulkSimpleLinkItemSchema`**:
     - `url` válidas: `https://…`, `http://…`, `mailto:…`.
     - `url` inválidas, con el mensaje `Invalid URL format`: `javascript:alert(1)`, `JAVASCRIPT:alert(1)` (en
       mayúsculas), `data:text/html,hi` y `github.com` (sin protocolo).
     - `name` vacío falla con `Name is required`.
+    - `name` con `'a'.repeat(101)` falla con `Name must be 100 characters or less`.
+    - Una `url` válida de más de 2048 caracteres falla con `URL must be 2048 characters or less`.
 
 Cómo:
 
@@ -455,10 +458,9 @@ válido del hook. `mock-match-media` se comporta como el navegador, así que el 
 
 ### Paso 7: `src/api/services.ts` (no se testea)
 
-Cada función solo pasa la llamada a axios (`api.get`, `api.post`, `api.patch` o `api.delete`) y devuelve `data.result`.
-Se aplica la regla del principio: no tiene lógica, y casi cualquier error se notaría la primera vez que se usa la
-pantalla (una URL mal escrita o dos ids invertidos). El error más probable en `deleteChain`, pasar el body como segundo
-argumento de `api.delete`, ya lo marca TypeScript (`TS2559`).
+Cada función solo pasa la llamada a axios (`api.get`, `api.post`, `api.patch` o `api.delete`) y devuelve los datos de la
+respuesta. Se aplica la regla del principio: no tiene lógica, y casi cualquier error se notaría la primera vez que se
+usa la pantalla (una URL mal escrita o dos ids invertidos).
 
 Normalmente estas funciones las cubren los tests de integración, que simulan la red con MSW y dejan correr el
 servicio, axios y sus interceptores reales. En esta práctica la integración queda fuera del alcance.
@@ -691,7 +693,7 @@ Pide confirmación para borrar un grupo y bloquea el botón **Delete** durante 3
 Casos:
 
 - Al abrirse, el botón dice `Delete (3)` y está deshabilitado; a los 3 segundos dice `Delete` y se habilita.
-- Un clic en **Delete** llama a `deleteChain` con `{ chainId, body: { spaceId } }`.
+- Un clic en **Delete** llama a `deleteChain` con `{ chainId, spaceId }`.
 - Cuando el borrado termina bien, llama a `onClose`.
 - Mientras borra, el botón dice `Deleting...` y **Cancel** está deshabilitado.
 - **Cancel** llama a `onClose`.

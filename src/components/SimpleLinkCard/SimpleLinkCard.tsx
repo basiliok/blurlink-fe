@@ -9,10 +9,11 @@ import { MoveLinkModal } from '../MoveLinkModal/MoveLinkModal';
 
 interface SimpleLinkProps {
     link: SimpleLink;
+    spaceId: string;
     isFaded?: boolean;
 }
 
-export const SimpleLinkCard = ({ link, isFaded = false }: SimpleLinkProps) => {
+export const SimpleLinkCard = ({ link, spaceId, isFaded = false }: SimpleLinkProps) => {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isMoveModalOpen, setIsMoveModalOpen] = useState(false);
     const opacityClass = isFaded ? 'opacity-60' : '';
@@ -58,7 +59,12 @@ export const SimpleLinkCard = ({ link, isFaded = false }: SimpleLinkProps) => {
                 />
             )}
             {isMoveModalOpen && (
-                <MoveLinkModal isOpen={isMoveModalOpen} onClose={() => setIsMoveModalOpen(false)} link={link} />
+                <MoveLinkModal
+                    isOpen={isMoveModalOpen}
+                    onClose={() => setIsMoveModalOpen(false)}
+                    link={link}
+                    spaceId={spaceId}
+                />
             )}
         </>
     );

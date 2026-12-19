@@ -9,7 +9,7 @@ export const Home = () => {
     const { data: spaces, isLoading: spaceLoading, error: spaceError } = useSpace();
     const space = spaces?.[0] ?? null;
 
-    const { data: chains, isLoading: chainsLoading } = useChainsBySpaceId(space?.id);
+    const { data: chains = [], isLoading: chainsLoading } = useChainsBySpaceId(space?.id);
     const { data: notes, isLoading: notesLoading } = useNotesBySpaceId(space?.id);
 
     const isLoading = spaceLoading || chainsLoading || notesLoading;
@@ -30,9 +30,8 @@ export const Home = () => {
         );
     }
 
-    // eliminar cuando implementemos ranks a nivel de chain
-    const sortedChains = chains?.sort((a, b) => a.position - b.position) || [];
-    const nextChainPosition = (sortedChains[sortedChains.length - 1]?.position ?? 0) + 1;
+    const lastChain = chains[chains.length - 1];
+    const nextChainRank = (lastChain?.rank ?? 0) + 1;
 
     return (
         <div className="h-full w-full">
@@ -43,7 +42,7 @@ export const Home = () => {
                     <h1 className="text-2xl font-bold">{space.name}</h1>
 
                     <div className="flex h-full items-center gap-3">
-                        <CreateChainButton spaceId={space.id} nextChainPosition={nextChainPosition} />
+                        <CreateChainButton spaceId={space.id} nextChainRank={nextChainRank} />
                         <UserMenu />
                     </div>
                 </header>
@@ -69,8 +68,7 @@ export const Home = () => {
                                 </div>
                             </div>
                         )}
-                        {sortedChains.length > 0 &&
-                            sortedChains.map((chain) => <ChainCard key={chain.id} chain={chain} spaceId={space.id} />)}
+                        {chains.length > 0 && chains.map((chain) => <ChainCard key={chain.id} chain={chain} />)}
                     </div>
                 </main>
             </div>

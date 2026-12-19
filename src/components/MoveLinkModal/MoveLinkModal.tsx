@@ -5,19 +5,17 @@ import { Loading } from '../Loading/Loading';
 import { CheckCircleIcon } from '../../assets/icons';
 import { useChainsBySpaceId, useMoveLink } from '../../api';
 import { sortByRank, rankAfter } from '../../utils/linkRank';
-import type { LinkItem } from '../../types';
+import type { SimpleLink } from '../../types';
 import type { MoveLinkModalProps } from './MoveLinkModal.types';
 
-export const MoveLinkModal = ({ isOpen, onClose, link }: MoveLinkModalProps) => {
-    const { data: chains } = useChainsBySpaceId(link.spaceId);
+export const MoveLinkModal = ({ isOpen, onClose, link, spaceId }: MoveLinkModalProps) => {
+    const { data: chains } = useChainsBySpaceId(spaceId);
     const queryClient = useQueryClient();
     const { mutate: moveLink, isPending } = useMoveLink();
 
     const [targetChainId, setTargetChainId] = useState<string | null>(null);
 
-    const targetChains = (chains ?? [])
-        .filter((chain) => chain.id !== link.chainId)
-        .sort((a, b) => a.position - b.position);
+    const targetChains = (chains ?? []).filter((chain) => chain.id !== link.groupId);
 
     const handleClose = () => {
         if (isPending) return;
@@ -28,17 +26,16 @@ export const MoveLinkModal = ({ isOpen, onClose, link }: MoveLinkModalProps) => 
     const handleMove = () => {
         if (!targetChainId || isPending) return;
 
-        const targetLinks = queryClient.getQueryData<LinkItem[]>(['links', targetChainId]) ?? [];
+        const targetLinks = queryClient.getQueryData<SimpleLink[]>(['links', targetChainId]) ?? [];
         const sorted = sortByRank(targetLinks);
         const rank = rankAfter(sorted[sorted.length - 1]?.rank ?? null);
 
         moveLink(
             {
                 linkId: link.id,
+                chainId: link.groupId,
                 body: {
-                    spaceId: link.spaceId,
-                    fromChainId: link.chainId,
-                    toChainId: targetChainId,
+                    groupId: targetChainId,
                     rank,
                 },
             },
@@ -71,7 +68,7 @@ export const MoveLinkModal = ({ isOpen, onClose, link }: MoveLinkModalProps) => 
                                             : 'border-[#3d444d] text-[#D1D7E0] hover:bg-[#2D333B]'
                                     }`}
                                 >
-                                    <span className="truncate">{chain.chainName}</span>
+                                    <span className="truncate">{chain.name}</span>
                                     {isSelected && <CheckCircleIcon size="1.1rem" color="#4493f8" />}
                                 </button>
                             );

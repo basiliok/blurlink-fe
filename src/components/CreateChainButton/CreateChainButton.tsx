@@ -3,7 +3,7 @@ import { PlusIcon } from '../../assets/icons';
 import { CreateChainModal } from '../CreateChainModal/CreateChainModal';
 import type { CreateChainButtonProps } from './CreateChainButton.types';
 
-export const CreateChainButton = ({ spaceId, nextChainPosition }: CreateChainButtonProps) => {
+export const CreateChainButton = ({ spaceId, nextChainRank }: CreateChainButtonProps) => {
     const [isChainModalOpen, setIsChainModalOpen] = useState(false);
 
     return (
@@ -22,7 +22,7 @@ export const CreateChainButton = ({ spaceId, nextChainPosition }: CreateChainBut
                     isOpen={isChainModalOpen}
                     onClose={() => setIsChainModalOpen(false)}
                     spaceId={spaceId}
-                    position={nextChainPosition}
+                    rank={nextChainRank}
                 />
             )}
         </>

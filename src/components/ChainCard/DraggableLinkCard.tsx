@@ -4,11 +4,12 @@ import { SimpleLinkCard } from '../SimpleLinkCard/SimpleLinkCard';
 
 interface DraggableLinkCardProps {
     link: SimpleLink;
+    spaceId: string;
     dropIndicator: 'before' | 'after' | null;
 }
 
 /* Este componente es el card en el grid que se queda quieto, pero se puede agarrar para arrastrarlo */
-export const DraggableLinkCard = ({ link, dropIndicator }: DraggableLinkCardProps) => {
+export const DraggableLinkCard = ({ link, spaceId, dropIndicator }: DraggableLinkCardProps) => {
     const { setNodeRef: setDraggableRef, attributes, listeners } = useDraggable({ id: link.id });
     const { setNodeRef: setDroppableRef } = useDroppable({ id: link.id });
 
@@ -33,7 +34,7 @@ export const DraggableLinkCard = ({ link, dropIndicator }: DraggableLinkCardProp
             {dropIndicator === 'after' && (
                 <div className="pointer-events-none absolute top-0 -right-[5px] bottom-0 w-[2px] rounded-full bg-[#3b82f6]" />
             )}
-            <SimpleLinkCard link={link} />
+            <SimpleLinkCard link={link} spaceId={spaceId} />
         </div>
     );
 };

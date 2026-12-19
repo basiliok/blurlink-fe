@@ -1,6 +1,7 @@
 import { Line } from '../../Line';
 import { CaretDownIcon, CheckCircleIcon, CircleIcon, XCircleIcon } from '../../../assets/icons';
 import { bulkSimpleLinkItemSchema } from './CreateLinkModal.schema';
+import { MAX_LINK_NAME_LENGTH } from '../../../constants';
 import { useState, type ReactElement } from 'react';
 import type { LinkFormItem } from '../../../types';
 import type { LinkRowProps, LinkRowStatus } from './CreateLinkModal.types';
@@ -74,6 +75,7 @@ export const LinkRow = ({ index, onLinkRowChange }: LinkRowProps) => {
                         placeholder="Name"
                         value={link.name}
                         onChange={(e) => handleChange('name', e.target.value)}
+                        maxLength={MAX_LINK_NAME_LENGTH}
                         autoComplete="off"
                         className="min-w-0 flex-5 px-3 py-2 text-sm text-[#b3bbc5] focus:outline-none"
                     />

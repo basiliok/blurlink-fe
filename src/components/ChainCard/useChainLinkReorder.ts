@@ -9,7 +9,7 @@ import {
     type DragStartEvent,
 } from '@dnd-kit/core';
 import { useQueryClient } from '@tanstack/react-query';
-import type { LinkItem, SimpleLink } from '../../types';
+import type { SimpleLink } from '../../types';
 import { useReorderSimpleLink } from '../../api';
 import { rankBetween, sortByRank } from '../../utils/linkRank';
 
@@ -19,7 +19,7 @@ interface DropTarget {
     insertSide: 'before' | 'after';
 }
 
-export const useChainLinkReorder = (chainId: string, links: LinkItem[] | undefined) => {
+export const useChainLinkReorder = (chainId: string, links: SimpleLink[] | undefined) => {
     const [draggedLinkId, setDraggedLinkId] = useState<string | null>(null);
     const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
 
@@ -28,8 +28,7 @@ export const useChainLinkReorder = (chainId: string, links: LinkItem[] | undefin
 
     const sortedSimples = useMemo<SimpleLink[]>(() => {
         if (!links) return [];
-        const simples = links.filter((link): link is SimpleLink => link.type === 'simple');
-        return sortByRank(simples);
+        return sortByRank(links);
     }, [links]);
 
     const draggedLink = useMemo<SimpleLink | null>(() => {
@@ -106,22 +105,15 @@ export const useChainLinkReorder = (chainId: string, links: LinkItem[] | undefin
         const newRank = rankBetween(linkBefore?.rank ?? null, linkAfter?.rank ?? null);
 
         // creamos el nuevo arreglo de links, que se guarda en cache para mostrar sin espera la nueva posicion en pantalla.
-        const previousLinks = queryClient.getQueryData<LinkItem[]>(['links', chainId]);
+        const previousLinks = queryClient.getQueryData<SimpleLink[]>(['links', chainId]);
         const optimisticLinks = sortedSimples.map((l) => (l.id === activeLink.id ? { ...l, rank: newRank } : l));
         queryClient.setQueryData(['links', chainId], optimisticLinks);
 
         reorderLink(
             {
                 linkId: activeLink.id,
-                body: {
-                    chainId: activeLink.chainId,
-                    name: activeLink.name,
-                    url: activeLink.url,
-                    note: activeLink.note,
-                    rank: newRank,
-                    icon: activeLink.icon,
-                    subIcon: activeLink.subIcon,
-                },
+                chainId,
+                body: { rank: newRank },
             },
             {
                 onError: () => {

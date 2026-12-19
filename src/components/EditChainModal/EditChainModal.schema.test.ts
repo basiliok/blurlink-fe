@@ -19,4 +19,10 @@ describe('editChainFormSchema', () => {
 
         expect(result.data).toEqual({ chainName: 'Work' });
     });
+
+    it('fails when the name has more than 100 characters', () => {
+        const result = editChainFormSchema.safeParse({ chainName: 'a'.repeat(101) });
+
+        expect(result.error?.issues[0].message).toBe('Name must be 100 characters or less');
+    });
 });

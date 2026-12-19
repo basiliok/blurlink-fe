@@ -23,7 +23,7 @@ export const DeleteChainModal = ({ isOpen, onClose, chain }: DeleteChainModalPro
         deleteChain(
             {
                 chainId: chain.id,
-                body: { spaceId: chain.spaceId },
+                spaceId: chain.spaceId,
             },
             {
                 onSuccess: () => {
@@ -38,8 +38,8 @@ export const DeleteChainModal = ({ isOpen, onClose, chain }: DeleteChainModalPro
             <div className="flex flex-col gap-5 p-1">
                 <p className="text-sm leading-relaxed text-[#D1D7E0]">
                     Are you sure you want to delete the group{' '}
-                    <span className="font-[500] text-[#f85149] uppercase">{chain.chainName}</span>? All of its links
-                    will be deleted too. This action cannot be undone.
+                    <span className="font-[500] text-[#f85149] uppercase">{chain.name}</span>? All of its links will be
+                    deleted too. This action cannot be undone.
                 </p>
 
                 <div className="flex justify-center gap-2">

@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Modal } from '../Modal/Modal';
 import { Loading } from '../Loading/Loading';
 import { useCreateChain } from '../../api';
+import { MAX_CHAIN_NAME_LENGTH } from '../../constants';
 import type { CreateChainModalProps } from './CreateChainModal.types';
 import { createChainFormSchema } from './CreateChainModal.schema';
 import { Line } from '../Line';
 
-export const CreateChainModal = ({ isOpen, onClose, spaceId, position }: CreateChainModalProps) => {
+export const CreateChainModal = ({ isOpen, onClose, spaceId, rank }: CreateChainModalProps) => {
     const [chainName, setChainName] = useState('');
 
     const { mutate: createChain, isPending } = useCreateChain();
@@ -25,14 +26,7 @@ export const CreateChainModal = ({ isOpen, onClose, spaceId, position }: CreateC
         createChain(
             {
                 spaceId,
-                chainName: chainName.trim(),
-                position,
-                width: 300,
-                height: 400,
-                linkStyle: 'classic',
-                linkDirection: 'horizontal',
-                linkSize: 'large',
-                note: '',
+                body: { name: chainName.trim(), rank },
             },
             {
                 onSuccess: () => {
@@ -57,6 +51,7 @@ export const CreateChainModal = ({ isOpen, onClose, spaceId, position }: CreateC
                             placeholder="My links group"
                             value={chainName}
                             onChange={(e) => setChainName(e.target.value)}
+                            maxLength={MAX_CHAIN_NAME_LENGTH}
                             autoComplete="off"
                             className="w-full px-3 py-2 text-sm text-[#f0f6fc] focus:outline-none"
                         />

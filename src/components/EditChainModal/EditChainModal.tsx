@@ -2,23 +2,24 @@ import { useState } from 'react';
 import { Modal } from '../Modal/Modal';
 import { Loading } from '../Loading/Loading';
 import { useUpdateChain } from '../../api';
+import { MAX_CHAIN_NAME_LENGTH } from '../../constants';
 import { editChainFormSchema } from './EditChainModal.schema';
 import { Line } from '../Line';
 import type { EditChainModalProps } from './EditChainModal.types';
 
 export const EditChainModal = ({ isOpen, onClose, chain }: EditChainModalProps) => {
-    const [chainName, setChainName] = useState(chain.chainName);
+    const [chainName, setChainName] = useState(chain.name);
 
     const { mutate: updateChain, isPending } = useUpdateChain();
 
     const { success: isValid } = editChainFormSchema.safeParse({ chainName });
     const trimmedName = chainName.trim();
-    const hasChanges = trimmedName !== chain.chainName;
+    const hasChanges = trimmedName !== chain.name;
     const canSave = isValid && hasChanges && !isPending;
 
     const handleClose = () => {
         if (isPending) return;
-        setChainName(chain.chainName);
+        setChainName(chain.name);
         onClose();
     };
 
@@ -28,17 +29,8 @@ export const EditChainModal = ({ isOpen, onClose, chain }: EditChainModalProps) 
         updateChain(
             {
                 chainId: chain.id,
-                body: {
-                    spaceId: chain.spaceId,
-                    chainName: trimmedName,
-                    position: chain.position,
-                    width: chain.width,
-                    height: chain.height,
-                    linkStyle: chain.linkStyle,
-                    linkDirection: chain.linkDirection,
-                    linkSize: chain.linkSize,
-                    note: chain.note,
-                },
+                spaceId: chain.spaceId,
+                body: { name: trimmedName },
             },
             {
                 onSuccess: () => {
@@ -62,6 +54,7 @@ export const EditChainModal = ({ isOpen, onClose, chain }: EditChainModalProps) 
                             placeholder="My links group"
                             value={chainName}
                             onChange={(e) => setChainName(e.target.value)}
+                            maxLength={MAX_CHAIN_NAME_LENGTH}
                             autoComplete="off"
                             className="w-full px-3 py-2 text-sm text-[#f0f6fc] focus:outline-none"
                         />
