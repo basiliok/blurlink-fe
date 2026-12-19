@@ -1,31 +1,16 @@
 import { api } from '../config/axios';
 import type {
-    ApiResponse,
-    AuthToken,
     Chain,
     CreateBulkLinksParams,
     CreateChainParams,
     UpdateChainParams,
     DeleteChainParams,
     DeleteSimpleLinkParams,
-    LoginRequest,
     Note,
-    RegisterRequest,
     SimpleLink,
     Space,
     UpdateSimpleLinkParams,
-    UserWithoutPassword,
 } from '../types';
-
-export const login = async (credentials: LoginRequest): Promise<AuthToken> => {
-    const { data } = await api.post<ApiResponse<AuthToken>>('/sign-in', credentials);
-    return data.result;
-};
-
-export const register = async (request: RegisterRequest): Promise<UserWithoutPassword> => {
-    const { data } = await api.post<ApiResponse<UserWithoutPassword>>('/user', request);
-    return data.result;
-};
 
 export const getSpace = async (): Promise<Space[]> => {
     const { data } = await api.get<Space[]>('/space');

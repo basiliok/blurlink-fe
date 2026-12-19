@@ -1,7 +1,7 @@
+import { useMsal } from '@azure/msal-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryPersister } from '../config/queryPersister';
 import { useToast } from '../stores/toast.store';
-import { useUserStore } from '../stores/user.store';
 import { useSpace } from '../api';
 
 export const DevTools = () => {
@@ -12,8 +12,9 @@ export const DevTools = () => {
 const DevToolsContent = () => {
     const queryClient = useQueryClient();
     const toast = useToast();
-    const userId = useUserStore((state) => state.userId);
-    const email = useUserStore((state) => state.email);
+    const { instance } = useMsal();
+    const activeAccount = instance.getActiveAccount();
+    const entraObjectId = activeAccount?.localAccountId;
     // eliminar esto cuando space se guarde en el local storage
     const { data: spaces } = useSpace();
     const spaceId = spaces?.[0]?.id;
@@ -24,10 +25,10 @@ const DevToolsContent = () => {
         toast.success('Cache cleared');
     };
 
-    const handleCopyId = async () => {
-        if (!userId) return;
-        await navigator.clipboard.writeText(userId);
-        toast.success('User ID copied');
+    const handleCopyEntraObjectId = async () => {
+        if (!entraObjectId) return;
+        await navigator.clipboard.writeText(entraObjectId);
+        toast.success('Entra object ID copied');
     };
 
     const handleCopySpaceId = async () => {
@@ -41,18 +42,18 @@ const DevToolsContent = () => {
             <div className="flex flex-col gap-2 text-xs">
                 <div className="flex flex-col gap-0.5">
                     <span className="text-[10px] tracking-wide text-[#8B949E]">EMAIL</span>
-                    <span>{email ?? '—'}</span>
+                    <span>{activeAccount?.username ?? '—'}</span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                    <span className="text-[10px] tracking-wide text-[#8B949E]">USER ID</span>
+                    <span className="text-[10px] tracking-wide text-[#8B949E]">ENTRA OBJECT ID</span>
                     <button
                         type="button"
-                        onClick={handleCopyId}
-                        disabled={!userId}
+                        onClick={handleCopyEntraObjectId}
+                        disabled={!entraObjectId}
                         title="Click to copy"
                         className="cursor-pointer text-left font-mono text-[#D1D7E0] hover:text-[#58a6ff]"
                     >
-                        {userId ?? '—'}
+                        {entraObjectId ?? '—'}
                     </button>
                 </div>
                 <div className="flex flex-col gap-0.5">

@@ -3,7 +3,7 @@
 Guía para practicar **tests unitarios** y **tests de componentes** con **Vitest** en este proyecto.
 Primero se hacen los unitarios y después los de componentes; los dos están detallados en este documento.
 
-**Estado:** en pausa después del paso 10. Faltan los pasos 11 a 13 de la fase 2 (ver [Pendiente](#pendiente)).
+**Estado:** en pausa después del paso 9. Faltan los pasos 10 a 12 de la fase 2 (ver [Pendiente](#pendiente)).
 
 ## Alcance
 
@@ -20,8 +20,8 @@ Quedan fuera de los unitarios:
   que son tests de integración.
 - `src/config/axios.ts`: los interceptores dependen de axios y de los stores a la vez.
 - `src/constants/`, `src/types/` y `src/assets/`: no tienen lógica que probar.
-- El hook `useToast` (en `src/stores/toast.store.ts`): es un atajo sin lógica (ver el paso 6).
-- `src/api/services.ts`: sus funciones solo pasan la llamada a axios, sin lógica (ver el paso 7).
+- El hook `useToast` (en `src/stores/toast.store.ts`): es un atajo sin lógica (ver el paso 5).
+- `src/api/services.ts`: sus funciones solo pasan la llamada a axios, sin lógica (ver el paso 6).
 
 **Regla para decidir qué testear:** un test unitario vale la pena cuando el código tiene lógica (condiciones, cálculos,
 transformaciones, bordes) o cuando un error sería grave y silencioso.
@@ -31,11 +31,11 @@ transformaciones, bordes) o cuando un error sería grave y silencioso.
 | Librería                                          | Cuándo se instala | Para qué                                                                                            |
 | ------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------- |
 | `vitest`                                          | Paso 0            | Ejecuta los tests. Trae `expect`, mocks (`vi.fn`, `vi.mock`, `vi.spyOn`), fake timers y snapshots   |
-| `jsdom`                                           | Paso 5            | Simula `window`, `document` y `localStorage` dentro de Node                                         |
-| `@testing-library/react` + `@testing-library/dom` | Paso 6            | `renderHook` para probar hooks. `@testing-library/dom` es una dependencia obligatoria de la primera |
-| `mock-match-media`                                | Paso 6            | Simula `window.matchMedia` (jsdom no lo trae): evalúa media queries contra un ancho falso           |
-| `@testing-library/user-event`                     | Paso 8            | Simula lo que hace el usuario (clics, escribir) con la misma secuencia de eventos que el navegador  |
-| `@testing-library/jest-dom`                       | Paso 8            | Agrega a `expect` matchers para el DOM: `toBeInTheDocument`, `toBeDisabled`, `toHaveValue`...       |
+| `jsdom`                                           | Paso 5            | Simula `window` y `document` dentro de Node                                                         |
+| `@testing-library/react` + `@testing-library/dom` | Paso 5            | `renderHook` para probar hooks. `@testing-library/dom` es una dependencia obligatoria de la primera |
+| `mock-match-media`                                | Paso 5            | Simula `window.matchMedia` (jsdom no lo trae): evalúa media queries contra un ancho falso           |
+| `@testing-library/user-event`                     | Paso 7            | Simula lo que hace el usuario (clics, escribir) con la misma secuencia de eventos que el navegador  |
+| `@testing-library/jest-dom`                       | Paso 7            | Agrega a `expect` matchers para el DOM: `toBeInTheDocument`, `toBeDisabled`, `toHaveValue`...       |
 
 ### Paso 0: setup
 
@@ -111,7 +111,8 @@ el test cabe en una línea, por ejemplo `expect(getDisplayUrl(x)).toBe(y)`, el A
 ### 4. Un comportamiento por test
 
 Si un test comprueba tres cosas distintas y falla, no sabes cuál de las tres se rompió. Varios `expect` en un mismo test
-están bien solo si comprueban **el mismo** comportamiento, por ejemplo `token` e `isAuthenticated` después de `setAuth`.
+están bien solo si comprueban **el mismo** comportamiento, por ejemplo que el rank de `rankBetween` sea mayor que el
+anterior y menor que el siguiente.
 
 ### 5. Tests independientes
 
@@ -179,8 +180,8 @@ Como casi todo el código del proyecto **ya existe**, en cada test se trabaja as
 **Por qué:** un test que nunca viste fallar puede no estar probando nada, por ejemplo si tiene un `expect` que nunca se
 ejecuta.
 
-Para **código nuevo** o para un **bug** (como el de `decodeJwt` en el paso 4) se hace TDD puro: primero el test que
-falla y después el código que lo hace pasar.
+Para **código nuevo** o para un **bug** se hace TDD puro: primero el test que falla y después el código que lo hace
+pasar.
 
 ---
 
@@ -258,15 +259,14 @@ describe('getDisplayUrl', () => {
 El orden está pensado para que cada paso agregue **uno o dos conceptos nuevos** sobre lo que ya aprendiste en el
 anterior.
 
-| Paso | Archivo             | Conceptos nuevos                                                      | Entorno      |
-| ---- | ------------------- | --------------------------------------------------------------------- | ------------ |
-| 1    | `utils/url.ts`      | `describe`, `it`, `expect`, `toBe`, AAA, `it.each`                    | Node         |
-| 2    | `utils/linkRank.ts` | `toEqual` vs `toBe`, `toHaveLength`, probar relaciones, inmutabilidad | Node         |
-| 3    | Schemas de zod      | `safeParse`, comprobar mensajes de error, `result.data`               | Node         |
-| 4    | `utils/jwt.ts`      | Helpers para datos de prueba, `toThrow`, TDD sobre un bug             | Node         |
-| 5    | Stores de zustand   | `beforeEach`, `vi.spyOn`, `toMatchObject`, `localStorage`             | Node / jsdom |
-| 6    | Hooks propios       | `renderHook`, `act`, fake timers, `vi.stubGlobal`, valores límite     | jsdom        |
-| 7    | `api/services.ts`   | No se testea (ver el paso 7)                                          | —            |
+| Paso | Archivo             | Conceptos nuevos                                                      | Entorno |
+| ---- | ------------------- | --------------------------------------------------------------------- | ------- |
+| 1    | `utils/url.ts`      | `describe`, `it`, `expect`, `toBe`, AAA, `it.each`                    | Node    |
+| 2    | `utils/linkRank.ts` | `toEqual` vs `toBe`, `toHaveLength`, probar relaciones, inmutabilidad | Node    |
+| 3    | Schemas de zod      | `safeParse`, comprobar mensajes de error, `result.data`               | Node    |
+| 4    | Stores de zustand   | `beforeEach`, `vi.spyOn`                                              | Node    |
+| 5    | Hooks propios       | `renderHook`, `act`, fake timers, `vi.stubGlobal`, valores límite     | jsdom   |
+| 6    | `api/services.ts`   | No se testea (ver el paso 6)                                          | —       |
 
 ### Paso 1: `src/utils/url.ts`
 
@@ -325,37 +325,7 @@ Cómo:
   los tests se prefiere que cada archivo se entienda solo, aunque se repita algo de código: si mañana cambia el schema
   de edit, cambias su test sin tocar el de create.
 
-### Paso 4: `src/utils/jwt.ts`
-
-`decodeJwt` lee el payload del token (la parte del medio) y devuelve `{ userId, email }`.
-
-Casos:
-
-- Devuelve `userId` y `email` del payload.
-- Ignora los demás campos del payload (`iss`, `iat`, `exp`): el resultado es **exactamente** `{ userId, email }`, así
-  que se comprueba con `toEqual`.
-- Un token mal formado (`'abc'`, `'a.%%%.c'`) lanza un error.
-- **Payload en base64url:** los JWT codifican el payload en base64url, que usa `-` y `_` en lugar de `+` y `/`.
-  `decodeJwt` usaba `atob`, que solo entiende base64 estándar, así que un payload que generara esos caracteres lanzaba
-  `InvalidCharacterError`. Con texto ASCII solo pasa si el JSON tiene `>`, `?` o `~` en ciertas posiciones (o
-  caracteres no ASCII), por eso es raro, pero un email válido como `k~ev?indev@example.com` lo dispara. Se corrigió con
-  **TDD puro**: primero el test (rojo) y después la conversión de `-` → `+` y `_` → `/` antes de `atob` (verde).
-
-Cómo:
-
-- Helper para generar tokens dentro del test:
-
-    ```ts
-    const createToken = (payload: object) =>
-        `header.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.signature`;
-    ```
-
-    **Por qué un helper:** el test muestra el dato importante (el payload) y esconde el detalle de cómo se codifica.
-
-- `toThrow` recibe una **función**: `expect(() => decodeJwt('abc')).toThrow()`. Si llamas a `decodeJwt('abc')`
-  directamente, el error rompe el test antes de llegar al `expect`.
-
-### Paso 5: stores de zustand
+### Paso 4: stores de zustand
 
 Los stores se prueban **sin React**: `getState()` devuelve el estado y las acciones, y `setState()` permite prepararlo o
 resetearlo.
@@ -369,37 +339,21 @@ resetearlo.
 - `removeToast` quita solo el toast con ese `id`.
 - `removeToast` con un `id` que no existe no cambia la lista.
 
-**`stores/auth.store.ts` y `stores/user.store.ts` (jsdom)**
-
-Usan `persist`, que guarda el estado en `localStorage`, y Node no tiene `localStorage`. Instala jsdom antes:
-`npm install -D jsdom`.
-
-- Estado inicial: `token: null` e `isAuthenticated: false` / `userId: null` y `email: null`.
-- `setAuth` guarda el token y marca `isAuthenticated: true`; `clearAuth` vuelve al estado inicial.
-- `setUser` y `clearUser` funcionan igual.
-- Persisten en `localStorage` con las claves `auth-storage` y `user-storage`. Lo que se guarda tiene la forma
-  `{"state":{...},"version":0}`.
-
 Cómo:
 
 - En `beforeEach`: `useToastStore.setState(useToastStore.getInitialState())`, que vuelve al estado inicial definido en
-  el `create` (en los stores con `persist`, sin lo cargado de `localStorage`), y `localStorage.clear()` en los que
-  persisten. **Por qué:** cada store es un singleton, una sola instancia compartida por todos los tests del archivo. Sin
-  resetear, el estado de un test se filtra al siguiente. Para comprobarlo, `npx vitest run src/stores --sequence.shuffle`
-  corre los tests en orden aleatorio.
+  el `create`. **Por qué:** cada store es un singleton, una sola instancia compartida por todos los tests del archivo.
+  Sin resetear, el estado de un test se filtra al siguiente. Para comprobarlo,
+  `npx vitest run src/stores --sequence.shuffle` corre los tests en orden aleatorio.
 - Para probar una acción sola, prepara el estado con `setState` en lugar de usar otra acción: el test de `removeToast`
   arma la lista con `setState`, así no falla si se rompe `addToast`.
-- El estado incluye las acciones (funciones), así que se compara con `toMatchObject`, que solo mira las propiedades que
-  le pasas: `expect(useAuthStore.getState()).toMatchObject({ token: null, isAuthenticated: false })`.
 - `crypto.randomUUID` genera un id distinto en cada ejecución. Para comparar el toast completo, fíjalo con
   `vi.spyOn(crypto, 'randomUUID').mockReturnValue('00000000-0000-0000-0000-000000000001')` y restáuralo con
   `vi.restoreAllMocks()` en `afterEach`.
-- Para leer lo guardado: `const readStorage = (key: string): unknown => JSON.parse(localStorage.getItem(key) ?? 'null')`.
-  Si la clave no existe devuelve `null` y el test falla con un mensaje claro.
 
-### Paso 6: hooks propios (jsdom)
+### Paso 5: hooks propios (jsdom)
 
-Instala: `npm install -D @testing-library/react @testing-library/dom mock-match-media`
+Instala: `npm install -D jsdom @testing-library/react @testing-library/dom mock-match-media`
 
 Un hook solo funciona dentro de un componente; `renderHook` crea uno invisible para poder probarlo. El valor actual
 queda en `result.current`.
@@ -456,7 +410,7 @@ Cómo:
 con listas de queries en vez de anchos, no detectaba un listener quitado de la lista equivocada y fallaba ante un cambio
 válido del hook. `mock-match-media` se comporta como el navegador, así que el test queda más legible y más estricto.
 
-### Paso 7: `src/api/services.ts` (no se testea)
+### Paso 6: `src/api/services.ts` (no se testea)
 
 Cada función solo pasa la llamada a axios (`api.get`, `api.post`, `api.patch` o `api.delete`) y devuelve los datos de la
 respuesta. Se aplica la regla del principio: no tiene lógica, y casi cualquier error se notaría la primera vez que se
@@ -473,18 +427,18 @@ Un test de componente **renderiza** el componente en el DOM de jsdom, lo **busca
 label o su texto) y **simula lo que hace el usuario** (clics, escribir). Comprueba lo que aparece en pantalla y lo que
 el componente le pide al resto de la app (por ejemplo, llamar a `mutate`), no su estado interno.
 
-Los hooks de datos (`src/api`) se reemplazan con `vi.mock`: el componente se prueba aislado, sin React Query ni backend.
-Probarlo con los hooks y los servicios reales, simulando la red con MSW, sería un test de integración, que en esta
-práctica queda fuera del alcance.
+Los hooks de datos (`src/api`) y los de MSAL se reemplazan con `vi.mock`: el componente se prueba aislado, sin React
+Query, sin MSAL y sin backend. Probarlo con los hooks y los servicios reales, simulando la red con MSW, sería un test de
+integración, que en esta práctica queda fuera del alcance.
 
 | Paso | Componente                 | Conceptos nuevos                                                         |
 | ---- | -------------------------- | ------------------------------------------------------------------------ |
-| 8    | Setup                      | Archivo de setup, `cleanup`, matchers de jest-dom                        |
-| 9    | `GenericIcon`              | `render`, `screen`, `getByText`, `toBeInTheDocument`, snapshots          |
-| 10   | `Dropdown`                 | `userEvent`, `queryBy`, clic afuera, `children` como función             |
-| 11   | `AuthGuard` y `GuestGuard` | `MemoryRouter` y `Routes`, preparar la sesión con el store real          |
-| 12   | `Register`                 | `getByLabelText`, `user.type`, `vi.mock` de un hook, `toBeDisabled`      |
-| 13   | `DeleteChainModal`         | Fake timers con `userEvent`, ejecutar el `onSuccess` que recibe `mutate` |
+| 7    | Setup                      | Archivo de setup, `cleanup`, matchers de jest-dom                        |
+| 8    | `GenericIcon`              | `render`, `screen`, `getByText`, `toBeInTheDocument`, snapshots          |
+| 9    | `Dropdown`                 | `userEvent`, `queryBy`, clic afuera, `children` como función             |
+| 10   | `AuthGuard` y `GuestGuard` | `MemoryRouter` y `Routes`, `vi.mock` de una librería                     |
+| 11   | `CreateChainModal`         | `getByLabelText`, `user.type`, `vi.mock` de un hook, `toBeDisabled`      |
+| 12   | `DeleteChainModal`         | Fake timers con `userEvent`, ejecutar el `onSuccess` que recibe `mutate` |
 
 No se testean los componentes sin lógica (`Line`, `Loading`, `NotFound`...), `Tooltip` (calcula su posición con
 `getBoundingClientRect`, que en jsdom siempre devuelve 0) ni los que dependen del drag and drop (`ChainCard`,
@@ -501,7 +455,7 @@ renderiza JSX y declara `// @vitest-environment jsdom` en su primera línea.
 
 1. `getByRole('button', { name: 'Sign up' })`: por su rol y su nombre accesible, como lo encuentra un lector de
    pantalla.
-2. `getByLabelText('Email')`: los inputs, por su `<label>`.
+2. `getByLabelText('Name')`: los inputs, por su `<label>`.
 3. `getByText('Page not found')`: el texto que no es interactivo.
 
 `getByTestId` solo si no hay otra forma. **Por qué:** si el test no encuentra un botón por su rol y su nombre, una
@@ -524,7 +478,7 @@ componente reacciona como con un usuario real.
 **5. Matchers de jest-dom:** `toBeInTheDocument`, `toBeDisabled`, `toBeEnabled`, `toHaveValue`, `toHaveTextContent`.
 **Por qué:** se leen como una frase y, cuando fallan, el mensaje muestra el HTML que encontraron.
 
-### Paso 8: setup de la fase 2
+### Paso 7: setup de la fase 2
 
 Instala: `npm install -D @testing-library/user-event @testing-library/jest-dom`
 
@@ -559,7 +513,7 @@ test: {
 - Corre antes de **cada** archivo de test, también de los de Node. Cuesta poco: la suite pasó de unos 870 ms a unos
   900 ms.
 
-### Paso 9: `GenericIcon`
+### Paso 8: `GenericIcon`
 
 Es el ícono por defecto de un link: un cuadrado con la inicial de su nombre.
 
@@ -588,7 +542,7 @@ Cómo:
 terminan actualizando sin leerlos y dejan de proteger. Sirve para HTML chico y estable como este; el comportamiento se
 prueba con queries y matchers.
 
-### Paso 10: `Dropdown`
+### Paso 9: `Dropdown`
 
 Menú que se abre con un botón (`trigger`) y se cierra con otro clic en ese botón, con un clic afuera o desde su
 contenido.
@@ -628,14 +582,17 @@ pasaban igual, porque un bug tapaba a otro: si el menú empieza abierto, "lo abr
 El tercero muestra por qué el trigger también cuenta como "adentro": `user.click` dispara `mousedown` y después
 `click`. Si el `mousedown` del trigger cerrara el menú, el `click` lo volvería a abrir.
 
-### Paso 11: `AuthGuard` y `GuestGuard`
+### Paso 10: `AuthGuard` y `GuestGuard`
 
-Protegen las rutas: `AuthGuard` solo deja pasar con sesión y `GuestGuard` solo sin sesión.
+Protegen las rutas: `AuthGuard` solo deja pasar con sesión y `GuestGuard` solo sin sesión. Los dos leen la sesión de
+MSAL y, mientras MSAL la carga, muestran `Loading`.
 
 Casos:
 
 - `AuthGuard`: sin sesión redirige a `/`; con sesión muestra la ruta protegida.
 - `GuestGuard`: con sesión redirige a `/home`; sin sesión muestra la ruta.
+- Mientras MSAL arranca (`startup`) o procesa la vuelta de Entra (`handleRedirect`), los dos muestran `Loading`: no
+  redirigen ni muestran la ruta.
 
 Cómo:
 
@@ -652,41 +609,53 @@ Cómo:
     </MemoryRouter>
     ```
 
-- La sesión se prepara con el store real: `useAuthStore.setState({ token: 'token-123', isAuthenticated: true })`. Se
-  resetea en `beforeEach`, como en el paso 5.
+- MSAL se reemplaza con `vi.mock('@azure/msal-react', () => ({ useMsal: vi.fn(), useIsAuthenticated: vi.fn() }))`.
+  Vitest sube el `vi.mock` al principio del archivo, antes de los imports, así que los guards ya reciben los hooks
+  falsos.
+- Un helper `mockSession({ isAuthenticated, inProgress })` fija lo que leen los guards: lo que devuelve
+  `useIsAuthenticated` y el `inProgress` de `useMsal`. Los valores de `inProgress` salen de `InteractionStatus`, de
+  `@azure/msal-browser`, que no se reemplaza.
+- `useMsal` devuelve más campos (`instance`, `accounts`...) y TypeScript pide el objeto completo. Como los guards solo
+  leen `inProgress`, el objeto falso se convierte con `as ReturnType<typeof useMsal>`.
+- `Loading` no tiene texto, así que en esos casos se comprueba lo que **no** pasa: ni `Login page` ni `Home page` están
+  en el DOM (`queryByText`, convención 3). Los dos estados van en un
+  `it.each([InteractionStatus.Startup, InteractionStatus.HandleRedirect])`.
 
-### Paso 12: `Register`
+**Por qué se reemplaza MSAL:** sin el mock, `useMsal` necesitaría un `MsalProvider` con una `PublicClientApplication` de
+verdad y una cuenta guardada en su caché para simular una sesión. Para probar qué decide el guard basta con controlar
+los dos valores que lee.
 
-Formulario de registro que valida los datos antes de llamar a la API.
+### Paso 11: `CreateChainModal`
+
+Modal para crear un grupo: un input para el nombre y el botón **Create Group**, que solo se habilita cuando el nombre es
+válido.
 
 Casos:
 
-- Con datos válidos llama a `register` con `{ email, password, inviteCode }`.
-- Con un dato inválido muestra su mensaje y no llama a `register`:
+- Al abrirse, el input está vacío y **Create Group** está deshabilitado.
+- Con solo espacios (`'   '`) sigue deshabilitado; con un nombre se habilita.
+- Un clic en **Create Group** llama a `mutate` con `{ spaceId, body: { name, rank } }`, con el nombre sin los espacios
+  de los bordes: `' Work '` → `'Work'`.
+- Mientras crea (`isPending`), el botón dice `Creating...` y los dos botones están deshabilitados.
 
-    | Campo       | Valor          | Mensaje                                     |
-    | ----------- | -------------- | ------------------------------------------- |
-    | Email       | vacío          | `Email is required`                         |
-    | Email       | `user@example` | `Invalid email format`                      |
-    | Password    | vacío          | `Password is required`                      |
-    | Password    | `abc123`       | `Password must be at least 8 characters`    |
-    | Password    | `abcdefgh`     | `Password must contain letters and numbers` |
-    | Password    | `12345678`     | `Password must contain letters and numbers` |
-    | Invite code | vacío          | `Invite code is required`                   |
-
-- Si la API responde con un error, muestra su mensaje.
-- Mientras envía, el botón dice `Creating account...` y está deshabilitado.
+Las reglas del nombre (vacío, solo espacios, más de 100 caracteres) ya las prueba el schema en el paso 3: aquí basta con
+ver que el botón sigue al schema. El cierre después de crear se practica en el paso 12, que ejecuta el `onSuccess` que
+recibe `mutate`.
 
 Cómo:
 
-- `vi.mock('../api', () => ({ useRegister: vi.fn() }))`, y en cada test `vi.mocked(useRegister).mockReturnValue(...)`
-  con lo que usa el componente: `mutate`, `isPending` y `error`.
-- Se renderiza dentro de un `MemoryRouter`, porque el formulario tiene un `<Link>`.
-- El email es un `<input type="email">`: jsdom, igual que el navegador, no envía el formulario si el valor no tiene
-  forma de email (`user@`). Por eso el caso de formato usa `user@example`, que el navegador acepta y la regex del
-  componente rechaza.
+- `vi.mock('../../api', () => ({ useCreateChain: vi.fn() }))`, y en cada test
+  `vi.mocked(useCreateChain).mockReturnValue(...)` con lo que usa el componente: `mutate` (un `vi.fn()`) e `isPending`.
+  Como en el paso 10, el objeto falso se convierte con `as ReturnType<typeof useCreateChain>`.
+- Se renderiza abierto y con datos fijos: `<CreateChainModal isOpen onClose={vi.fn()} spaceId="space-1" rank={1} />`.
+- El modal se dibuja con `createPortal` en `document.body`, fuera del contenedor del test, pero `screen` busca en todo
+  el `document`, así que lo encuentra igual (paso 8).
+- El input se busca por su label, `getByLabelText('Name')` (convención 2), y se escribe con
+  `await user.type(input, ' Work ')`.
+- `mutate` también recibe un segundo argumento, las opciones con el `onSuccess`. Para comprobar solo el primero:
+  `expect(mutate).toHaveBeenCalledWith({ spaceId: 'space-1', body: { name: 'Work', rank: 1 } }, expect.anything())`.
 
-### Paso 13: `DeleteChainModal` (el más avanzado)
+### Paso 12: `DeleteChainModal` (el más avanzado)
 
 Pide confirmación para borrar un grupo y bloquea el botón **Delete** durante 3 segundos.
 
@@ -715,25 +684,26 @@ Cómo:
 - [x] Paso 1: `utils/url.ts`
 - [x] Paso 2: `utils/linkRank.ts`
 - [x] Paso 3: schemas de zod
-- [x] Paso 4: `utils/jwt.ts` (incluido el caso base64url con TDD)
-- [x] Paso 5: `toast.store`, `auth.store` y `user.store`
-- [x] Paso 6: `useCountdown` y `useDevice`
-- [x] Paso 7: `api/services.ts` (no se testea)
+- [x] Paso 4: `toast.store`
+- [x] Paso 5: `useCountdown` y `useDevice`
+- [x] Paso 6: `api/services.ts` (no se testea)
 
 ### Fase 2: componentes
 
-- [x] Paso 8: setup (`user-event`, `jest-dom` y `setupTests.ts`)
-- [x] Paso 9: `GenericIcon`
-- [x] Paso 10: `Dropdown`
-- [ ] Paso 11: `AuthGuard` y `GuestGuard`
-- [ ] Paso 12: `Register`
-- [ ] Paso 13: `DeleteChainModal`
+- [x] Paso 7: setup (`user-event`, `jest-dom` y `setupTests.ts`)
+- [x] Paso 8: `GenericIcon`
+- [x] Paso 9: `Dropdown`
+- [ ] Paso 10: `AuthGuard` y `GuestGuard`
+- [ ] Paso 11: `CreateChainModal`
+- [ ] Paso 12: `DeleteChainModal`
 
 ### Pendiente
 
-La práctica quedó en pausa después del paso 10. Al retomarla, se sigue en este orden (el plan detallado de cada paso
-está en su sección de la guía de componentes):
+La práctica quedó en pausa después del paso 9. Al retomarla, se sigue en este orden (el plan detallado de cada paso está
+en su sección de la guía de componentes):
 
-1. **Paso 11, `AuthGuard` y `GuestGuard`:** a dónde lleva cada guard con sesión y sin ella.
-2. **Paso 12, `Register`:** las validaciones del formulario, el error que devuelve la API y el botón mientras envía.
-3. **Paso 13, `DeleteChainModal`:** el botón **Delete** bloqueado 3 segundos, el borrado y el cierre del modal.
+1. **Paso 10, `AuthGuard` y `GuestGuard`:** a dónde lleva cada guard con sesión y sin ella, y qué muestra mientras MSAL
+   carga la sesión.
+2. **Paso 11, `CreateChainModal`:** el botón que se habilita con un nombre válido, lo que recibe `mutate` y los botones
+   mientras crea.
+3. **Paso 12, `DeleteChainModal`:** el botón **Delete** bloqueado 3 segundos, el borrado y el cierre del modal.

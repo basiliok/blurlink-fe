@@ -9,11 +9,11 @@ export const App = () => {
     return (
         <BrowserRouter>
             <ToastContainer />
-            <DevTools />
             <Routes>
                 <Route
                     element={
                         <MsalProvider instance={msalInstance}>
+                            <DevTools />
                             <Outlet />
                         </MsalProvider>
                     }

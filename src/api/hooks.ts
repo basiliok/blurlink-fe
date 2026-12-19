@@ -1,7 +1,5 @@
+import { useIsAuthenticated } from '@azure/msal-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../stores/auth.store';
-import { useUserStore } from '../stores/user.store';
 import { useToast } from '../stores/toast.store';
 import {
     createBulkLinks,
@@ -13,48 +11,17 @@ import {
     getNotesBySpaceId,
     getLinksByChainId,
     getSpace,
-    login,
-    register,
     updateSimpleLink,
 } from './services';
-import { decodeJwt } from '../utils/jwt';
 import type { Space, Chain, Note, SimpleLink } from '../types/space';
 
-export const useLogin = () => {
-    const setAuth = useAuthStore((state) => state.setAuth);
-    const setUser = useUserStore((state) => state.setUser);
-    const navigate = useNavigate();
-    const toast = useToast();
-
-    return useMutation({
-        mutationFn: login,
-        onSuccess: (result) => {
-            setAuth(result.token);
-            const { userId, email } = decodeJwt(result.token);
-            setUser(userId, email);
-            toast.success('Signed in successfully');
-            navigate('/home');
-        },
-    });
-};
-
-export const useRegister = () => {
-    const navigate = useNavigate();
-    const toast = useToast();
-
-    return useMutation({
-        mutationFn: register,
-        onSuccess: () => {
-            toast.success('Account created successfully');
-            navigate('/');
-        },
-    });
-};
-
 export const useSpace = () => {
+    const isAuthenticated = useIsAuthenticated();
+
     return useQuery<Space[]>({
         queryKey: ['space'],
         queryFn: getSpace,
+        enabled: isAuthenticated,
     });
 };
 
