@@ -22,7 +22,7 @@ export const Login = () => {
                     <button
                         type="button"
                         onClick={handleSignIn}
-                        disabled={isInteractionInProgress}
+                        disabled
                         className="bg-button-bg hover:bg-button-hover-bg text-size-2 w-full cursor-pointer rounded-md py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {isInteractionInProgress ? 'Redirecting...' : 'Sign in'}
