@@ -3,7 +3,6 @@ import {
     BrowserCacheLocation,
     type EventMessage,
     EventType,
-    PromptValue,
     PublicClientApplication,
     type RedirectRequest,
     type SilentRequest,
@@ -28,11 +27,6 @@ export const msalInstance = new PublicClientApplication({
 
 export const loginRequest: RedirectRequest = {
     scopes: [],
-};
-
-export const signUpRequest: RedirectRequest = {
-    ...loginRequest,
-    prompt: PromptValue.CREATE,
 };
 
 export const apiTokenRequest: SilentRequest = {

@@ -1,6 +1,6 @@
 import { MsalProvider } from '@azure/msal-react';
 import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
-import { Home, Login, NotFound, Register } from './pages';
+import { Home, Login, NotFound } from './pages';
 import { AuthGuard, GuestGuard } from './guards';
 import { DevTools, ToastContainer } from './components';
 import { msalInstance } from './config/msal';
@@ -20,7 +20,6 @@ export const App = () => {
                 >
                     <Route element={<GuestGuard />}>
                         <Route path="/" element={<Login />} />
-                        <Route path="/register" element={<Register />} />
                     </Route>
 
                     <Route element={<AuthGuard />}>

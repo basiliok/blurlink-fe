@@ -453,7 +453,7 @@ renderiza JSX y declara `// @vitest-environment jsdom` en su primera línea.
 
 **2. Buscar como el usuario**, en este orden:
 
-1. `getByRole('button', { name: 'Sign up' })`: por su rol y su nombre accesible, como lo encuentra un lector de
+1. `getByRole('button', { name: 'Sign in' })`: por su rol y su nombre accesible, como lo encuentra un lector de
    pantalla.
 2. `getByLabelText('Name')`: los inputs, por su `<label>`.
 3. `getByText('Page not found')`: el texto que no es interactivo.

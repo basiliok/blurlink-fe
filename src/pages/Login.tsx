@@ -1,6 +1,5 @@
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
-import { Link } from 'react-router-dom';
 import { GitHubIcon } from '../assets/icons/GitHubIcon';
 import { loginRequest } from '../config/msal';
 
@@ -28,13 +27,6 @@ export const Login = () => {
                     >
                         {isInteractionInProgress ? 'Redirecting...' : 'Sign in'}
                     </button>
-
-                    <p className="text-secondary-text text-size-2 text-center">
-                        Don't have an account?{' '}
-                        <Link to="/register" className="text-primary-text hover:underline">
-                            Sign up
-                        </Link>
-                    </p>
                 </div>
             </div>
             <footer className="text-secondary-text text-size-2 flex justify-center pb-4">
