@@ -11,7 +11,7 @@ export default defineConfig({
     },
     // Agrega redirect.html al build: es la página a la que vuelve el usuario desde Entra ID.
     build: {
-        rollupOptions: {
+        rolldownOptions: {
             input: {
                 main: resolve(import.meta.dirname, 'index.html'),
                 redirect: resolve(import.meta.dirname, 'redirect.html'),
